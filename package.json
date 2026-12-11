@@ -1,0 +1,48 @@
+{
+  "name": "@quicksilverlab/scorp-2026-calc",
+  "version": "1.0.0",
+  "description": "100% offline, zero-dependency 2026 US S-Corp vs. LLC breakeven engine & CLI grounded in IRS Rev. Proc. 2025-32, OBBBA (P.L. 119-21), May 2025 BLS OEWS wage percentiles, and 52 US state/local entity tax rules.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://scorpreport.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/quicksilverlab/scorp-2026-calc.git"
+  },
+  "bugs": {
+    "url": "https://github.com/quicksilverlab/scorp-2026-calc/issues"
+  },
+  "keywords": [
+    "s-corp",
+    "llc",
+    "tax-calculator",
+    "2026",
+    "obbba",
+    "irs",
+    "bls-oews",
+    "reasonable-compensation",
+    "qbi",
+    "cpa",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "scorp-calc": "./bin/scorp-calc.mjs"
+  },
+  "exports": {
+    ".": "./src/tax_engine.js",
+    "./states": "./src/states_data.js",
+    "./bls": "./src/bls_data.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ]
+}
