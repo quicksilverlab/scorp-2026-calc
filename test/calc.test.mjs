@@ -1,11 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { runScorpSimulation, lookupBlsWages, TAX_2026 } from "../src/tax_engine.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
+
+test("NH one-dollar boundary gives no election in the library, plain text or JSON", () => {
+  const cli = join(ROOT, "bin/scorp-calc.mjs");
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  assert.equal(execFileSync(process.execPath, [cli, "--version"], { encoding: "utf8" }).trim(), pkg.version);
+  for (const netProfit of [109000, 109001]) {
+    const sim = runScorpSimulation({ netProfit, stateCode: "NH" });
+    assert.equal(sim.status, "unavailable");
+    assert.equal(sim.verdict, null);
+    assert.deepEqual(sim.comparison, { soleProp: { stateEntityTax: null }, sCorp: { stateEntityTax: null } });
+    assert.equal(sim.netAnnualSavings, null);
+    const args = [cli, "--state", "nh", "--profit", String(netProfit)];
+    const plain = spawnSync(process.execPath, args, { encoding: "utf8" });
+    assert.equal(plain.status, 2);
+    assert.equal(plain.stdout, "");
+    assert.match(plain.stderr, /No estimate for New Hampshire.*gross receipts/);
+    assert.doesNotMatch(plain.stderr, /VERDICT|SAVINGS|\$/);
+    const json = spawnSync(process.execPath, [...args, "--json"], { encoding: "utf8" });
+    assert.equal(json.status, 2);
+    assert.deepEqual(JSON.parse(json.stdout), sim);
+  }
+  const states = execFileSync(process.execPath, [cli, "--list-states"], { encoding: "utf8" });
+  assert.match(states, /NH\s+New Hampshire \(unavailable\)/);
+  for (const stateCode of [" nh ", "New Hampshire", "new-hampshire"]) {
+    const sim = runScorpSimulation({ stateCode, netProfit: 180000 });
+    assert.equal(sim.status, "unavailable");
+    assert.equal(sim.inputs.stateCode, "NH");
+  }
+});
 
 test("May 2025 BLS OEWS lookup matches NYC MSA and National medians", () => {
   const nycDev = lookupBlsWages("15-1252", "35620");

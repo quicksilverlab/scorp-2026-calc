@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { runScorpSimulation, TAX_2026 } from "../src/tax_engine.js";
-import { STATE_RULES } from "../src/states_data.js";
+import { STATE_RULES, unavailableState } from "../src/states_data.js";
 import { BLS_DATA } from "../src/bls_data.js";
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 
 const usd = (n) =>
   Number(n).toLocaleString("en-US", {
@@ -14,7 +14,7 @@ const usd = (n) =>
 
 function printHelp() {
   console.log(`scorp-calc v${VERSION} — 100% offline 2026 US S-Corp vs. LLC breakeven CLI
-Grounded strictly in IRS Rev. Proc. 2025-32, OBBBA (P.L. 119-21), May 2025 BLS OEWS wages, and 52 US jurisdictions.
+Grounded strictly in IRS Rev. Proc. 2025-32, OBBBA (P.L. 119-21), May 2025 BLS OEWS wages, and 51 US jurisdictions.
 Zero network calls. Zero telemetry. For educational / pre-CPA planning only (not tax or legal advice).
 
 USAGE:
@@ -73,7 +73,7 @@ function main() {
 
   if (flags["list-states"]) {
     for (const [code, rule] of Object.entries(STATE_RULES)) {
-      console.log(`${code.padEnd(4)}  ${(rule.name || code).padEnd(24)}  ${rule.summary || ""}`);
+      console.log(`${code.padEnd(4)}  ${(rule.option || rule.name || code).padEnd(24)}  ${rule.summary || ""}`);
     }
     return;
   }
@@ -88,7 +88,7 @@ function main() {
   }
 
   const netProfit = Number(flags.profit ?? 180000);
-  const stateCode = String(flags.state || "TX").toUpperCase();
+  const stateCode = unavailableState(flags.state)?.code || String(flags.state || "TX").toUpperCase();
   const filingStatus = String(flags.filing || "single").toLowerCase();
   const soc = String(flags.soc || "15-1252");
   const msaId = String(flags.msa || "NAT");
@@ -96,7 +96,7 @@ function main() {
   const complianceCost = Number(flags.compliance ?? 1800);
 
   if (!Number.isFinite(netProfit) || netProfit <= 0) throw new RangeError("--profit must be a positive USD number.");
-  if (!STATE_RULES[stateCode]) throw new RangeError(`Unknown --state "${stateCode}". Run --list-states to inspect all 52 supported jurisdictions.`);
+  if (!STATE_RULES[stateCode]) throw new RangeError(`Unknown --state "${stateCode}". Run --list-states to inspect all 51 supported jurisdictions.`);
 
   const input = {
     netProfit,
@@ -116,6 +116,12 @@ function main() {
   }
 
   const sim = runScorpSimulation(input);
+  if (sim.status === "unavailable") {
+    process.exitCode = 2;
+    if (flags.json) console.log(JSON.stringify(sim, null, 2));
+    else console.error(STATE_RULES[stateCode].title + ". " + sim.reason);
+    return;
+  }
   if (flags.json) {
     console.log(JSON.stringify(sim, null, 2));
     return;
