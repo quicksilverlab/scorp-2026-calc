@@ -1,7 +1,7 @@
 {
   "name": "@quicksilverlab/scorp-2026-calc",
-  "version": "1.0.1",
-  "description": "100% offline, zero-dependency 2026 US S-Corp vs. LLC breakeven engine & CLI grounded in IRS Rev. Proc. 2025-32, OBBBA (P.L. 119-21), May 2025 BLS OEWS wage percentiles, and 51 US jurisdictions. No estimate for New Hampshire.",
+  "version": "2.0.0-safety.1",
+  "description": "ScorpReport review notice. Tax comparisons are paused in all jurisdictions.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://scorpreport.com",

@@ -1,69 +1,15 @@
-# ScorpReport 2026 Engine & CLI (`@quicksilverlab/scorp-2026-calc`)
+# ScorpReport engine and CLI
 
-> **No estimate for New Hampshire.** A New Hampshire business tax comparison needs gross receipts and other business details that this calculator does not collect. The CLI exits with code `2` for `--state NH`. With `--json`, check `status === "unavailable"` before using any estimate. The verdict, annual savings and entity taxes are `null`.
+**Estimates paused · December 13, 2026**
 
-**100% offline, zero-dependency 2026 US S-Corp vs. LLC breakeven engine and CLI grounded strictly in primary federal and state tax rules — zero "60/40" rules of thumb, zero network calls, zero client financial data uploaded.**
+Please review any previous result with a tax professional before relying on it. Version 1.0.1 could omit [California LLC charges](https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html) and used an outdated [Texas revenue threshold](https://comptroller.texas.gov/taxes/franchise/). On the separate web calculator a loss could appear as profit. A cleared field could leave a previous result visible.
 
-- **Primary 2026 Federal Rules:** IRS Rev. Proc. 2025-32 2026 brackets & standard deductions (`$16,100` Single / `$32,200` MFJ), `$184,500` Social Security wage base, OBBBA (`P.L. 119-21`) permanent 20% Section 199A QBI deduction (`$201,775` / `$403,500` thresholds + W-2 wage unlock), and 2026 Solo 401(k) limits (`$24,500` employee / `$72,000` total).
-- **May 2025 BLS OEWS Wage Benchmarks:** Built-in occupation SOC codes & US metro MSA P25 / P50 / P75 percentiles so CPAs and founders can inspect reasonable-compensation assumptions transparently.
-- **51 US Jurisdictions (49 States + DC + NYC):** Models real S-Corp entity-level tax traps that generic calculators ignore — including **NYC 8.85% General Corporation Tax (GCT)**, **California 1.5% / `$800` minimum franchise tax**, **Illinois 1.5% Personal Property Replacement Tax**, **DC 8.25% franchise tax**, and **Tennessee F&E**.
-- **Auditable & Zero-Network:** Pure ESM JavaScript (`Node >= 18`), zero runtime dependencies, zero telemetry (enforced by automated tests).
+This correction applies to the current source on main. Existing downloads, installed copies, pinned versions and saved reports have not changed. The [blank review worksheet](https://scorpreport.com/review.txt) can help you gather records for a CPA without entering any amounts online.
 
-> Prefer an interactive web UI with 1-click **1-Page CPA Summary PDF** and side-by-side **Scenario Pinning**? Use **[scorpreport.com](https://scorpreport.com)**.
+## Handling an unavailable estimate
 
----
+All comparison commands exit with code 2. Plain text goes to standard error. With `--json`, standard output contains a single object with `status: "unavailable"`. The JavaScript calls `runScorpSimulation` and `calcStateEntityTaxDelta` also return this status. Check it before doing any arithmetic. Null amounts mean the calculation was withheld. Never convert them to zero.
 
-## Quick Start
+The jurisdiction list now contains labels and reasons only. The standalone federal and wage helpers remain for compatibility and have not been independently validated for filing or elections. Run `node bin/scorp-calc.mjs --help` for reference commands or `npm test` to check the pause offline.
 
-Run directly with Node `>=18` (no install or clone needed):
-
-```bash
-# Texas $220k solo consultant (Single)
-npx github:quicksilverlab/scorp-2026-calc --profit 220000 --state TX --filing single
-
-# NYC $110k designer (shows why NYC 8.85% GCT often makes STAY_LLC smarter)
-npx github:quicksilverlab/scorp-2026-calc --profit 110000 --state NYC --soc 27-1024 --msa 35620 --percentile p25
-
-# California $380k non-SSTB with 2026 OBBBA QBI W-2 wage unlock + Solo 401(k) impact
-npx github:quicksilverlab/scorp-2026-calc --profit 380000 --state CA --filing single --max-401k
-
-# List US jurisdictions or built-in May 2025 BLS SOC roles
-npx github:quicksilverlab/scorp-2026-calc --list-states
-npx github:quicksilverlab/scorp-2026-calc --list-roles
-```
-
----
-
-## Programmatic API
-
-```js
-import { runScorpSimulation, lookupBlsWages, TAX_2026 } from "@quicksilverlab/scorp-2026-calc";
-
-const sim = runScorpSimulation({
-  netProfit: 220000,
-  filingStatus: "single",
-  stateCode: "CA",
-  msaId: "31080",
-  hats: [{ soc: "15-1252", pct: 70 }, { soc: "43-6011", pct: 30 }],
-  percentile: "p50",
-  complianceCost: 1800
-});
-
-if (sim.status === "unavailable") {
-  console.error(sim.reason);
-} else {
-  console.log(sim.verdict, sim.netAnnualSavings, sim.traps);
-}
-```
-
-## Verification
-
-```bash
-npm test
-```
-
-## Disclaimer & License
-
-Educational / pre-CPA modeling software grounded in published 2026 federal/state rules and May 2025 BLS OEWS data. Not tax, accounting, or legal advice — review Form 2553 elections and reasonable-compensation files with a licensed CPA.
-
-MIT © 2026 Quicksilver Lab · [scorpreport.com](https://scorpreport.com) · Contact: `hello@scorpreport.com`
+MIT © 2026 Quicksilver Lab
